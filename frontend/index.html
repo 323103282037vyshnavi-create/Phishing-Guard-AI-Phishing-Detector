@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — Intelligent Phishing URL Detector</title>
+  <meta name="description" content="AI-powered phishing URL detection system that analyzes any URL in real time and tells you if it's safe or malicious — with detailed explanations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── Header ─── -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🛡️</span>
+        <span class="logo-text">PhishGuard</span>
+        <span class="logo-badge">AI</span>
+      </div>
+      <div class="header-subtitle">Intelligent Phishing URL Detection System</div>
+    </div>
+  </header>
+
+  <!-- ─── Hero / Scan Section ─── -->
+  <main class="main">
+    <section class="hero" id="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">Is This URL Safe?</h1>
+        <p class="hero-desc">
+          Paste any URL below — our AI-powered system analyzes it instantly using
+          <strong>37 machine-learning features</strong> and tells you if it's phishing or safe,
+          with a clear explanation and recommendations.
+        </p>
+
+        <!-- URL Input Form -->
+        <form class="scan-form" id="scanForm" autocomplete="off">
+          <div class="input-wrapper">
+            <span class="input-icon">🔗</span>
+            <input
+              type="text"
+              id="urlInput"
+              class="url-input"
+              placeholder="e.g. https://google.com  or  http://paypal-login.xyz/verify"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="scan-btn" id="scanBtn">
+              <span class="btn-text">Analyze URL</span>
+              <span class="btn-spinner" id="btnSpinner" hidden>⏳</span>
+            </button>
+          </div>
+          <p class="form-hint">Works on <em>any</em> URL — no database lookup needed</p>
+        </form>
+
+        <!-- Example URLs -->
+        <div class="examples">
+          <span class="examples-label">Try an example:</span>
+          <button class="example-chip safe-chip" data-url="https://www.google.com">google.com</button>
+          <button class="example-chip safe-chip" data-url="https://github.com">github.com</button>
+          <button class="example-chip phish-chip" data-url="http://paypal-login-secure-verify.xyz/account">paypal phish</button>
+          <button class="example-chip phish-chip" data-url="http://192.168.1.100/login/verify.php">IP-based</button>
+          <button class="example-chip phish-chip" data-url="http://google.com.account-secure.tk/signin">subdomain spoof</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Results Panel (hidden until scan) ─── -->
+    <section class="results-panel" id="resultsPanel" hidden>
+
+      <!-- Verdict Card -->
+      <div class="verdict-card" id="verdictCard">
+        <div class="verdict-header">
+          <div class="verdict-icon" id="verdictIcon">🔴</div>
+          <div class="verdict-info">
+            <div class="verdict-label" id="verdictLabel">Phishing Detected</div>
+            <div class="verdict-url" id="verdictUrl"></div>
+          </div>
+          <div class="verdict-risk-badge" id="riskBadge">High Risk</div>
+        </div>
+
+        <!-- Confidence Bar -->
+        <div class="confidence-section">
+          <div class="confidence-label">
+            <span>AI Confidence</span>
+            <span id="confidenceText">95%</span>
+          </div>
+          <div class="confidence-bar-track">
+            <div class="confidence-bar-fill" id="confidenceBar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+          <div class="stat-item" id="stat-https">
+            <span class="stat-icon">🔒</span>
+            <span class="stat-label">HTTPS</span>
+            <span class="stat-value" id="statHttps">—</span>
+          </div>
+          <div class="stat-item" id="stat-ip">
+            <span class="stat-icon">🌐</span>
+            <span class="stat-label">IP Used</span>
+            <span class="stat-value" id="statIp">—</span>
+          </div>
+          <div class="stat-item" id="stat-keywords">
+            <span class="stat-icon">🔑</span>
+            <span class="stat-label">Alarm Words</span>
+            <span class="stat-value" id="statKeywords">—</span>
+          </div>
+          <div class="stat-item" id="stat-subdomains">
+            <span class="stat-icon">📡</span>
+            <span class="stat-label">Subdomains</span>
+            <span class="stat-value" id="statSubdomains">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column layout: Signals + Recommendations -->
+      <div class="two-col">
+
+        <!-- Danger Signals -->
+        <div class="signals-card" id="signalsCard">
+          <h2 class="card-title">
+            <span id="signalsTitle">⚠️ Why This URL is Suspicious</span>
+          </h2>
+          <p class="card-summary" id="explanationSummary"></p>
+          <div class="signals-list" id="signalsList"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="reco-card">
+          <h2 class="card-title">🛡️ What You Should Do</h2>
+          <ul class="reco-list" id="recoList"></ul>
+        </div>
+
+      </div>
+
+      <!-- Feature Breakdown (Collapsible) -->
+      <details class="features-card" id="featuresCard">
+        <summary class="features-summary">
+          🔬 View All 37 Feature Values <span class="features-badge" id="featuresBadge">Expand</span>
+        </summary>
+        <div class="features-grid" id="featuresGrid"></div>
+      </details>
+
+      <!-- Chat Panel -->
+      <div class="chat-card" id="chatCard">
+        <h2 class="card-title">💬 Ask the AI Assistant</h2>
+        <p class="chat-intro">Have questions about this URL or phishing in general? Ask below.</p>
+
+        <!-- Suggested Questions -->
+        <div class="suggested-questions" id="suggestedQuestions">
+          <span class="sq-label">Quick Questions:</span>
+          <button class="sq-chip" data-q="Why is this URL phishing?">Why is it phishing?</button>
+          <button class="sq-chip" data-q="Is it safe to visit?">Is it safe to visit?</button>
+          <button class="sq-chip" data-q="What should I do?">What should I do?</button>
+          <button class="sq-chip" data-q="What is phishing?">What is phishing?</button>
+          <button class="sq-chip" data-q="How does your model work?">How does the model work?</button>
+          <button class="sq-chip" data-q="How can I protect myself?">How to stay safe?</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Chat Input -->
+        <form class="chat-form" id="chatForm">
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask anything about this URL or phishing..."
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn" id="chatSendBtn">Send ➤</button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- Error Message -->
+    <div class="error-banner" id="errorBanner" hidden>
+      <span class="error-icon">❌</span>
+      <span id="errorText">Something went wrong. Please try again.</span>
+    </div>
+
+  </main>
+
+  <!-- ─── Footer ─── -->
+  <footer class="footer">
+    <p>
+      PhishGuard — Built with Python (Flask + Scikit-learn) &amp; Vanilla JS &nbsp;|&nbsp;
+      Machine Learning · NLP · Cybersecurity
+    </p>
+    <p class="footer-note">
+      This tool uses AI-based feature analysis. For critical security decisions, consult a cybersecurity professional.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
